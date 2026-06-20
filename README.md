@@ -207,7 +207,7 @@ El usuario administrador inicial se deja preconfigurado mediante el `UPDATE` inc
 
 ## Licencia
 
-Proyecto desarrollado con fines académicos / de evaluación técnica. Ajusta esta sección según el uso que le quieras dar al repositorio (ej. MIT License si lo vas a hacer público y reutilizable).
+Proyecto desarrollado con fines académicos y como parte de una prueba técnica de selección. No cuenta con una licencia de código abierto; todos los derechos reservados al autor.
 
 ---
 
