@@ -1,0 +1,69 @@
+@model ReservasApp.Models.Sede
+@{ ViewData["Title"] = "Editar sede"; }
+
+<div class="container py-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="fw-bold text-danger mb-4">Editar sede</h2>
+            @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+            <form asp-action="Editar" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" />
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Nombre</label>
+                        <input asp-for="Nombre" class="form-control" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Tipo</label>
+                        <select asp-for="Tipo" class="form-select">
+                            <option value="">Seleccione...</option>
+                            <option value="Sede Recreativa">Sede Recreativa</option>
+                            <option value="Apartamento">Apartamento</option>
+                        </select>
+                        <span asp-validation-for="Tipo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Ciudad</label>
+                        <input asp-for="Ciudad" class="form-control" />
+                        <span asp-validation-for="Ciudad" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Capacidad total</label>
+                        <input asp-for="CapacidadTotal" type="number" min="1" class="form-control" />
+                        <span asp-validation-for="CapacidadTotal" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Dirección</label>
+                        <input asp-for="Direccion" class="form-control" />
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Descripción</label>
+                        <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Servicios</label>
+                        <textarea asp-for="Servicios" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-10">
+                        <label class="form-label fw-semibold">URL de imagen</label>
+                        <input asp-for="ImagenUrl" class="form-control" />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input asp-for="Activo" class="form-check-input" />
+                            <label asp-for="Activo" class="form-check-label fw-semibold">Activa</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Guardar cambios</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

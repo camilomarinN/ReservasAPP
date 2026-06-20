@@ -1,0 +1,126 @@
+@model ReservasApp.ViewModels.TarifaFormViewModel
+@{ ViewData["Title"] = "Crear Tarifa"; }
+
+<div class="container py-4">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+            <h2 class="fw-bold text-danger mb-4">Crear Tarifa</h2>
+
+            @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+            @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger mb-4">
+                    <ul class="mb-0">
+                        @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        { <li>@e.ErrorMessage</li> }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Crear" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="SedeId" class="form-label">Sede</label>
+                        <select asp-for="SedeId" asp-items="ViewBag.Sedes" class="form-select" id="SedeId">
+                            <option value="">Seleccione</option>
+                        </select>
+                        <span asp-validation-for="SedeId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AlojamientoId" class="form-label">Alojamiento</label>
+                        <select asp-for="AlojamientoId" class="form-select" id="AlojamientoId">
+                            <option value="">Seleccione</option>
+                            @foreach (var a in ViewBag.Alojamientos)
+                            {
+                                <option value="@a.Id" data-sede="@a.SedeId"
+                                    selected="@(Model.AlojamientoId == a.Id)">@a.Nombre</option>
+                            }
+                        </select>
+                        <span asp-validation-for="AlojamientoId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TipoTarifaId" class="form-label">Tipo tarifa</label>
+                        <select asp-for="TipoTarifaId" asp-items="ViewBag.TiposTarifa" class="form-select" id="TipoTarifaId">
+                            <option value="">Seleccione</option>
+                        </select>
+                        <span asp-validation-for="TipoTarifaId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6" id="contenedorTemporada">
+                        <label asp-for="TemporadaId" class="form-label">Temporada</label>
+                        <select asp-for="TemporadaId" asp-items="ViewBag.Temporadas" class="form-select">
+                            <option value="">Seleccione</option>
+                        </select>
+                        <span asp-validation-for="TemporadaId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3" id="contenedorMin">
+                        <label asp-for="CantidadPersonasMin" class="form-label">Personas mínimas</label>
+                        <input asp-for="CantidadPersonasMin" class="form-control" />
+                        <span asp-validation-for="CantidadPersonasMin" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3" id="contenedorMax">
+                        <label asp-for="CantidadPersonasMax" class="form-label">Personas máximas</label>
+                        <input asp-for="CantidadPersonasMax" class="form-control" />
+                        <span asp-validation-for="CantidadPersonasMax" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Precio" class="form-label">Precio</label>
+                        <input asp-for="Precio" class="form-control" />
+                        <span asp-validation-for="Precio" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3" id="contenedorPersonaAdicional">
+                        <label asp-for="PrecioPersonaAdicional" class="form-label">Persona adicional</label>
+                        <input asp-for="PrecioPersonaAdicional" class="form-control" />
+                        <span asp-validation-for="PrecioPersonaAdicional" class="text-danger"></span>
+                    </div>
+                    <div class="col-12" id="contenedorEspecial">
+                        <div class="form-check mt-2">
+                            <input asp-for="EsTarifaEspecial" class="form-check-input" />
+                            <label asp-for="EsTarifaEspecial" class="form-check-label">Tarifa especial</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-5">
+                    <button type="submit" class="btn btn-danger">Guardar</button>
+                    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sedeSelect = document.getElementById("SedeId");
+            const alojamientoSelect = document.getElementById("AlojamientoId");
+            const tipoTarifaSelect = document.getElementById("TipoTarifaId");
+            const alojamientos = Array.from(alojamientoSelect.options);
+
+            function filtrarAlojamientos() {
+                const sedeId = sedeSelect.value;
+                alojamientoSelect.innerHTML = "";
+                alojamientos.forEach(o => {
+                    if (o.value === "" || o.dataset.sede == sedeId)
+                        alojamientoSelect.appendChild(o);
+                });
+            }
+
+            function toggleServicio() {
+                const esServicio = tipoTarifaSelect.options[tipoTarifaSelect.selectedIndex]
+                    ?.text?.toLowerCase().includes("servicio");
+                ["contenedorTemporada","contenedorMin","contenedorMax",
+                 "contenedorPersonaAdicional","contenedorEspecial"].forEach(id => {
+                    document.getElementById(id).style.display = esServicio ? "none" : "block";
+                });
+            }
+
+            sedeSelect.addEventListener("change", filtrarAlojamientos);
+            tipoTarifaSelect.addEventListener("change", toggleServicio);
+            filtrarAlojamientos();
+            toggleServicio();
+        });
+    </script>
+}

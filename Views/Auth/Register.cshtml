@@ -1,0 +1,180 @@
+@model ReservasApp.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Registro";
+}
+
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light py-5">
+
+    <div class="row w-100 justify-content-center">
+
+        <div class="col-md-7 col-lg-6">
+
+            <div class="card border-0 shadow-lg rounded-4">
+
+                <div class="card-body p-5">
+
+                    <div class="text-center mb-4">
+
+                        <h2 class="fw-bold">
+                            Crear Cuenta
+                        </h2>
+
+                        <p class="text-muted">
+                            Completa la información para registrarte
+                        </p>
+
+                    </div>
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            @TempData["Error"]
+                        </div>
+                    }
+                    <form asp-action="Register" method="post">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Nombres
+                                </label>
+
+                                <input asp-for="Nombres"
+                                       class="form-control rounded-3" />
+
+                                <span asp-validation-for="Nombres"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Apellidos
+                                </label>
+
+                                <input asp-for="Apellidos"
+                                       class="form-control rounded-3" />
+
+                                <span asp-validation-for="Apellidos"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Documento
+                            </label>
+
+                            <input asp-for="Documento"
+                                   class="form-control rounded-3" />
+
+                            <span asp-validation-for="Documento"
+                                  class="text-danger small"></span>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Correo Electrónico
+                            </label>
+
+                            <input asp-for="Correo"
+                                   class="form-control rounded-3" />
+
+                            <span asp-validation-for="Correo"
+                                  class="text-danger small"></span>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Teléfono
+                            </label>
+
+                            <input asp-for="Telefono"
+                                   class="form-control rounded-3" />
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Contraseña
+                                </label>
+
+                                <input asp-for="Password"
+                                       type="password"
+                                       class="form-control rounded-3" />
+
+                                <span asp-validation-for="Password"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+
+                                <label class="form-label fw-semibold">
+                                    Confirmar Contraseña
+                                </label>
+
+                                <input asp-for="ConfirmPassword"
+                                       type="password"
+                                       class="form-control rounded-3" />
+
+                                <span asp-validation-for="ConfirmPassword"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="d-grid">
+
+                            <button type="submit"
+                                    class="btn btn-success btn-lg rounded-3">
+                                Registrarse
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <div class="text-center mt-4">
+
+                        <p class="text-muted mb-1">
+                            ¿Ya tienes cuenta?
+                        </p>
+
+                        <a asp-controller="Auth"
+                           asp-action="Login"
+                           class="text-decoration-none fw-semibold">
+                            Iniciar Sesión
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

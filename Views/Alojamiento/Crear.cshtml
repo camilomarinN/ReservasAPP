@@ -1,0 +1,86 @@
+@model ReservasApp.ViewModels.AlojamientoFormViewModel
+@{ ViewData["Title"] = "Crear alojamiento"; }
+
+<div class="container py-4">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="fw-bold text-danger mb-4">Crear alojamiento</h2>
+            @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        { <li>@e.ErrorMessage</li> }
+                    </ul>
+                </div>
+            }
+            <form asp-action="Crear" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Sede</label>
+                        <select asp-for="SedeId" class="form-select" asp-items="ViewBag.Sedes">
+                            <option value="">Seleccione...</option>
+                        </select>
+                        <span asp-validation-for="SedeId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tipo de alojamiento</label>
+                        <select asp-for="TipoAlojamiento" class="form-select">
+                            <option value="">Seleccione...</option>
+                            <option value="Habitación">Habitación</option>
+                            <option value="Cabaña">Cabaña</option>
+                            <option value="Apartamento">Apartamento</option>
+                            <option value="Alojamiento">Alojamiento</option>
+                        </select>
+                        <span asp-validation-for="TipoAlojamiento" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Nombre</label>
+                        <input asp-for="Nombre" class="form-control" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Capacidad máxima</label>
+                        <input asp-for="CapacidadMaxima" type="number" min="1" class="form-control" />
+                        <span asp-validation-for="CapacidadMaxima" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Capacidad visitas</label>
+                        <input asp-for="CapacidadVisitas" type="number" min="0" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Habitaciones</label>
+                        <input asp-for="CantidadHabitaciones" type="number" min="1" class="form-control" />
+                        <span asp-validation-for="CantidadHabitaciones" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Baños</label>
+                        <input asp-for="CantidadBanos" type="number" min="0" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Amenidades</label>
+                        <div class="d-flex flex-wrap gap-4 mt-1">
+                            <div class="form-check"><input asp-for="TieneBano" class="form-check-input" /><label asp-for="TieneBano" class="form-check-label">Baño privado</label></div>
+                            <div class="form-check"><input asp-for="TieneCocina" class="form-check-input" /><label asp-for="TieneCocina" class="form-check-label">Cocina</label></div>
+                            <div class="form-check"><input asp-for="TieneNevera" class="form-check-input" /><label asp-for="TieneNevera" class="form-check-label">Nevera</label></div>
+                            <div class="form-check"><input asp-for="TieneTelevisor" class="form-check-input" /><label asp-for="TieneTelevisor" class="form-check-label">Televisor</label></div>
+                            <div class="form-check"><input asp-for="TieneTerraza" class="form-check-input" /><label asp-for="TieneTerraza" class="form-check-label">Terraza</label></div>
+                            <div class="form-check"><input asp-for="TieneParqueadero" class="form-check-input" /><label asp-for="TieneParqueadero" class="form-check-label">Parqueadero</label></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Descripción</label>
+                        <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Guardar</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

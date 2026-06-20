@@ -1,0 +1,61 @@
+# =========================
+# Build results
+# =========================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+*.dll
+*.pdb
+*.exe
+
+# =========================
+# Visual Studio / Rider
+# =========================
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# =========================
+# NuGet
+# =========================
+*.nupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# =========================
+# ASP.NET Core secrets / config sensible
+# =========================
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# SQL Server local
+# =========================
+*.mdf
+*.ldf
+*.ndf

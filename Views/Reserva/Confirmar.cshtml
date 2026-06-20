@@ -1,0 +1,176 @@
+@model ReservasApp.ViewModels.ReservaConfirmacionViewModel
+
+@{
+
+    ViewData["Title"] = "Confirmar Reserva";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-danger">Confirmar Reserva</h2>
+        <p class="text-muted mb-0">Revisa los datos antes de guardar la reserva.</p>
+    </div>
+
+    <div class="card border-0 shadow mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <small class="text-muted d-block">Sede</small>
+                    <span class="fw-semibold">@Model.Seleccion.NombreSede</span>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted d-block">Fechas</small>
+                    <span class="fw-semibold">
+                        @Model.Seleccion.FechaIngreso?.ToString("yyyy-MM-dd")
+                        -
+                        @Model.Seleccion.FechaSalida?.ToString("yyyy-MM-dd")
+                    </span>
+                </div>
+
+                <div class="col-md-2">
+                    <small class="text-muted d-block">Noches</small>
+                    <span class="fw-semibold">@Model.CantidadNoches</span>
+                </div>
+
+                <div class="col-md-2">
+                    <small class="text-muted d-block">Capacidad Total</small>
+                    <span class="fw-semibold">@Model.CapacidadSeleccionada</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="p-3">Alojamiento</th>
+                            <th class="p-3 text-center">Capacidad</th>
+                            <th class="p-3 text-center">Personas adicionales</th>
+                            <th class="p-3 text-end">Valor adicionales</th>
+                            <th class="p-3 text-end">Precio noche</th>
+                            <th class="p-3 text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var detalle in Model.Detalles)
+                        {
+                             @if (detalle.PersonasAdicionales > 0)
+                            {
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="alert alert-warning mx-3 mb-3">
+                                            Este alojamiento incluye
+                                            <strong>
+                                                @detalle.PersonasAdicionales
+                                            </strong>
+                                            persona(s) adicional(es)
+                                            por un valor de
+                                            <strong>
+                                                @detalle.ValorPersonasAdicionales.ToString("C0")
+                                            </strong>.
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            <tr>
+                                <td class="p-3 fw-semibold">
+                                    @detalle.Alojamiento
+                                </td>
+
+                                <td class="p-3 text-center">
+                                    @detalle.CapacidadMaxima
+                                </td>
+
+                                <td class="p-3 text-center">
+                                    @(detalle.PersonasAdicionales > 0
+                                        ? detalle.PersonasAdicionales
+                                        : 0)
+                                </td>
+                                <td class="p-3 text-end">
+                                    @(detalle.ValorPersonasAdicionales > 0
+                                        ? detalle.ValorPersonasAdicionales.ToString("C0")
+                                        : "$0")
+                                </td>
+                                <td class="p-3 text-end">
+                                    @detalle.PrecioNoche.ToString("C0")
+                                </td>
+                                <td class="p-3 text-end fw-semibold">
+                                    @detalle.Subtotal.ToString("C0")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" class="p-3 text-end">
+                                Subtotal alojamientos
+                            </th>
+
+                            <th class="p-3 text-end">
+                                @Model.SubtotalAlojamientos.ToString("C0")
+                            </th>
+                        </tr>
+
+                        <tr>
+                            <th colspan="5" class="p-3 text-end">
+                                Lavanderia
+                            </th>
+
+                            <th class="p-3 text-end">
+                                @Model.ValorLavanderia.ToString("C0")
+                            </th>
+                        </tr>
+
+                        <tr>
+                            <th colspan="5" class="p-3 text-end fs-5">
+                                Total
+                            </th>
+                            <th class="p-3 text-end fs-5 text-danger">
+                                @Model.Total.ToString("C0")
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <form asp-action="Crear" method="post" class="mt-4 d-flex justify-content-between">
+
+        <input type="hidden" name="SedeId" value="@Model.Seleccion.SedeId" />
+
+        <input type="hidden" name="NombreSede" value="@Model.Seleccion.NombreSede" />
+
+        <input type="hidden" name="FechaIngreso" value="@Model.Seleccion.FechaIngreso?.ToString("yyyy-MM-dd")" />
+
+        <input type="hidden" name="FechaSalida" value="@Model.Seleccion.FechaSalida?.ToString("yyyy-MM-dd")" />
+
+        <input type="hidden" name="CantidadHabitaciones" value="@Model.Seleccion.CantidadHabitaciones" />
+
+        <input type="hidden" name="PersonasReserva" value="@Model.Seleccion.PersonasReserva" />
+
+        <input type="hidden" name="IncluyeLavanderia"
+            value="@Model.Seleccion.IncluyeLavanderia.ToString().ToLowerInvariant()" />
+
+        <input type="hidden" name="Observaciones" value="@Model.Seleccion.Observaciones" />
+
+        @foreach (var alojamientoId in Model.Seleccion.AlojamientoIds)
+
+        {
+            <input type="hidden" name="AlojamientoIds" value="@alojamientoId" />
+
+        }
+
+        <a asp-controller="Reserva" asp-action="Fechas" asp-route-id="@Model.Seleccion.SedeId"
+            class="btn btn-outline-secondary">
+            Volver
+        </a>
+
+        <button type="submit" class="btn btn-danger px-4">
+            Confirmar y guardar
+        </button>
+    </form>
+</div>

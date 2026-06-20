@@ -1,0 +1,83 @@
+@model List<ReservasApp.Models.Sede>
+@{ ViewData["Title"] = "Sedes"; }
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-danger mb-0">Administrador de Sedes</h2>
+        <a asp-action="Crear" class="btn btn-danger rounded-3">Nueva sede</a>
+    </div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Buscar</label>
+                        <input type="text" class="form-control" name="buscar" value="@ViewBag.Buscar" placeholder="Nombre o ciudad..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Tipo</label>
+                        <select class="form-select" name="tipo">
+                            <option value="">Todos</option>
+                            <option value="Sede Recreativa" selected="@(ViewBag.Tipo == "Sede Recreativa")">Sede Recreativa</option>
+                            <option value="Apartamento" selected="@(ViewBag.Tipo == "Apartamento")">Apartamento</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <label class="form-label invisible">.</label>
+                        <button type="submit" class="btn btn-outline-danger">Filtrar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+    @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Ciudad</th>
+                        <th>Tipo</th>
+                        <th>Capacidad</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-4 text-muted">No se encontraron sedes.</td></tr>
+                    }
+                    @foreach (var sede in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@sede.Nombre</td>
+                            <td>@sede.Ciudad</td>
+                            <td><span class="badge bg-secondary">@sede.Tipo</span></td>
+                            <td>@sede.CapacidadTotal personas</td>
+                            <td>
+                                @if (sede.Activo) { <span class="badge bg-success">Activa</span> }
+                                else { <span class="badge bg-danger">Inactiva</span> }
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Editar" asp-route-id="@sede.Id" class="btn btn-sm btn-outline-primary rounded-3">Editar</a>
+                                    <form asp-action="CambiarEstado" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@sede.Id" />
+                                        @if (sede.Activo) { <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Desactivar</button> }
+                                        else { <button type="submit" class="btn btn-sm btn-outline-success rounded-3">Activar</button> }
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

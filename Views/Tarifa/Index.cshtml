@@ -1,0 +1,204 @@
+@model IEnumerable<ReservasApp.Models.Tarifa>
+
+@{
+    ViewData["Title"] = "Administrar Tarifas";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger fw-bold mb-0">
+            Administración de Tarifas
+        </h2>
+
+        <a asp-action="Crear"
+           class="btn btn-danger">
+            Nueva tarifa
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Sede o alojamiento" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Tipo tarifa
+                        </label>
+                        <select name="tipoTarifaId" class="form-select">
+                            <option value="">Todos los tipos</option>¿
+                            @foreach (var tipo in ViewBag.TiposTarifa)
+                            {
+                                <option value="@tipo.Value"
+                                        selected="@(ViewBag.TipoTarifaId?.ToString() == tipo.Value ? "selected" : null)">
+                                    @tipo.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Tarifa especial
+                        </label>
+                        <select name="especial" class="form-select">
+                            <option value="">Todas</option>
+                            <option value="true" selected="@(ViewBag.Especial?.ToString() == "True")">Sí</option>
+                            <option value="false" selected="@(ViewBag.Especial?.ToString() == "False")">No</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit"
+                                class="btn btn-outline-danger w-100">
+                            Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Sede</th>
+                        <th>Alojamiento</th>
+                        <th>Tipo</th>
+                        <th>Personas</th>
+                        <th>Precio</th>
+                        <th>Adicional</th>
+                        <th>Especial</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="10"
+                                class="text-center py-4 text-muted">
+                                No hay tarifas registradas.
+                            </td>
+                        </tr>
+                    }
+
+                    @foreach (var tarifa in Model)
+                    {
+                        <tr>
+                            <td>
+                                @tarifa.Id
+                            </td>
+                            <td>
+                                @tarifa.Sede.Nombre
+                            </td>
+                            <td>
+                                @(tarifa.Alojamiento?.Nombre ?? "General")
+                            </td>
+
+                            <td>
+                                @tarifa.TipoTarifa.Nombre
+                            </td>
+
+                            <td>
+                                @tarifa.CantidadPersonasMin
+                                -
+                                @tarifa.CantidadPersonasMax
+                            </td>
+
+                            <td>
+                                @tarifa.Precio.ToString("C0")
+                            </td>
+
+                            <td>
+                                @(tarifa.PrecioPersonaAdicional?.ToString("C0") ?? "No aplica")
+                            </td>
+
+                            <td>
+                                @if (tarifa.EsTarifaEspecial)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Especial
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        Ordinaria
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (tarifa.Activo)
+                                {
+                                    <span class="badge bg-success">
+                                        Activa
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Inactiva
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Editar" asp-route-id="@tarifa.Id" class="btn btn-sm btn-outline-primary"> Editar</a>
+                                    <form asp-action="CambiarEstado" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@tarifa.Id" />
+
+                                        <button type="submit" class="btn btn-sm @(tarifa.Activo? "btn-outline-danger" : "btn-outline-success")">
+                                            @(tarifa.Activo ? "Desactivar" : "Activar")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (ViewBag.TotalPaginas > 1)
+            {
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= ViewBag.TotalPaginas; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.PaginaActual ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-pagina="@i" asp-route-buscar="@ViewBag.Buscar" asp-route-tipoTarifaId="@ViewBag.TipoTarifaId" asp-route-especial="@ViewBag.Especial" asp-route-activo="@ViewBag.Activo">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,161 @@
+@model ReservasApp.ViewModels.MisReservasViewModel
+
+@{
+    ViewData["Title"] = "Mis Alojamientos";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-danger">Mis Alojamientos</h2>
+        <p class="text-muted mb-0">Consulta tus reservas registradas.</p>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    @if (!Model.Reservas.Any())
+    {
+        <div class="alert alert-info">
+            Aun no tienes reservas registradas.
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="p-3">Reserva</th>
+                                <th class="p-3">Lugar</th>
+                                <th class="p-3">Fechas</th>
+                                <th class="p-3 text-center">Personas</th>
+                                <th class="p-3 text-center">Alojamientos</th>
+                                <th class="p-3 text-end">Total</th>
+                                <th class="p-3 text-center">Estado</th>
+                                <th class="p-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var reserva in Model.Reservas)
+                            {
+                                var primerDetalle = reserva.ReservaAlojamientos.FirstOrDefault();
+                                var lugar = primerDetalle?.Alojamiento.Sede.Nombre ?? "Sin sede";
+                                var alojamientos = string.Join(", ", reserva.ReservaAlojamientos.Select(ra => ra.Alojamiento.Nombre));
+                                <tr>
+                                    <td class="p-3 fw-semibold">#@reserva.Id</td>
+                                    <td class="p-3">
+                                        <div class="fw-semibold">@lugar</div>
+                                        <small class="text-muted">@alojamientos</small>
+                                    </td>
+                                    <td class="p-3">
+                                        @reserva.FechaIngreso.ToString("yyyy-MM-dd") - @reserva.FechaSalida.ToString("yyyy-MM-dd")
+                                    </td>
+                                    <td class="p-3 text-center">@reserva.CantidadPersonas</td>
+                                    <td class="p-3 text-center">@reserva.CantidadHabitaciones</td>
+                                    <td class="p-3 text-end">@reserva.Total.ToString("C0")</td>
+                                    <td class="p-3 text-center">
+                                        <span class="badge bg-secondary">@reserva.EstadoReserva.Nombre</span>
+                                    </td>
+                                    <td class="p-3 text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a asp-action="Detalle"
+                                        asp-route-id="@reserva.Id"
+                                        class="btn btn-sm btn-outline-primary">
+                                            Ver detalle
+                                        </a>
+                                        @if (reserva.EstadoReserva.Nombre != "Cancelada")
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger btn-cancelar"
+                                                    data-id="@reserva.Id"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalCancelar">
+                                                Cancelar
+                                            </button>
+                                        }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade"
+            id="modalCancelar"
+            tabindex="-1"
+            aria-labelledby="modalCancelarLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger"
+                            id="modalCancelarLabel">
+                            Confirmar cancelación
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Cerrar">
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        ¿Estás seguro de que deseas cancelar esta reserva?
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Volver
+                        </button>
+
+                        <form asp-action="Cancelar" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                id="reservaIdCancelar"
+                                name="id" />
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+                                Sí, cancelar
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        @section Scripts {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const botonesCancelar = document.querySelectorAll(".btn-cancelar");
+                const inputReservaId = document.getElementById("reservaIdCancelar");
+
+                botonesCancelar.forEach(boton => {
+
+                    boton.addEventListener("click", function () {
+
+                        const reservaId = this.getAttribute("data-id");
+
+                        inputReservaId.value = reservaId;
+                    });
+                });
+            });
+        </script>
+        }
+    }
+</div>

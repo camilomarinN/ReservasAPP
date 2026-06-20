@@ -1,0 +1,138 @@
+@model List<ReservasApp.Models.Temporada>
+
+@{
+    ViewData["Title"] = "Temporadas";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-danger mb-0"> Administrador de Temporadas </h2>
+        <a asp-action="Crear" class="btn btn-danger rounded-3"> Nueva temporada</a>
+    </div>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold"> Buscar </label>
+                        <input type="text" class="form-control" name="buscar" value="@ViewBag.Buscar" placeholder="Buscar por nombre..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold"> Tipo temporada </label>
+                        <select class="form-select" name="temporadaAlta">
+                            <option value=""> Todas </option>
+                            <option value="true" selected="@(ViewBag.TemporadaAlta?.ToString() == "True")"> Temporada alta </option>
+                            <option value="false" selected="@(ViewBag.TemporadaAlta?.ToString() == "False")"> Temporada baja</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <label class="form-label invisible"> Buscar </label>
+                        <button type="submit" class="btn btn-outline-danger"> Filtrar </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Fecha inicio</th>
+                        <th>Fecha fin</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted"> No se encontraron temporadas. </td>
+                        </tr>
+                    }
+
+                    @foreach (var temporada in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                @temporada.Nombre
+                            </td>
+                            <td>
+                                @temporada.FechaInicio.ToString("yyyy-MM-dd")
+                            </td>
+                            <td>
+                                @temporada.FechaFin.ToString("yyyy-MM-dd")
+                            </td>
+                            <td>
+                                @if (temporada.EsTemporadaAlta)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Alta
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info text-dark">
+                                        Baja
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @if (temporada.Activo)
+                                {
+                                    <span class="badge bg-success">
+                                        Activa
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Inactiva
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Editar" asp-route-id="@temporada.Id" class="btn btn-sm btn-outline-primary rounded-3">Editar</a>
+                                    <form asp-action="CambiarEstado" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@temporada.Id" />
+                                        @if (temporada.Activo)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"> Desactivar </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success rounded-3"> Activar </button>
+                                        }
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

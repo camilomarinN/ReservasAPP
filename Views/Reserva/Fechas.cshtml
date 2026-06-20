@@ -1,0 +1,72 @@
+@model ReservasApp.ViewModels.ReservaConsultaViewModel
+
+@{
+    ViewData["Title"] = "Seleccione sus Fechas";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-danger">Reserva de Sedes Recreativas</h2>
+        <div class="alert alert-light border shadow-sm d-flex align-items-center">
+            <div>
+                <small class="text-muted d-block">Sede seleccionada</small>
+                <span class="fw-bold text-danger fs-5">@Model.NombreSede</span>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav border-bottom border-danger mb-4">
+        <li class="nav-item">
+            <span class="nav-link text-success fw-semibold">1. Sedes Recreativas</span>
+        </li>
+        <li class="nav-item">
+            <span class="nav-link active bg-danger text-white fw-semibold">2. Seleccione sus Fechas</span>
+        </li>
+        <li class="nav-item">
+            <span class="nav-link text-muted">3. Disponibilidad</span>
+        </li>
+    </ul>
+
+    <div class="card border-0 shadow">
+        <div class="card-body p-4">
+            <form asp-action="Fechas" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input asp-for="SedeId" type="hidden" />
+
+                <div class="row g-4">
+                    <div class="col-md-3">
+                        <label asp-for="FechaIngreso" class="form-label fw-semibold"></label>
+                        <input asp-for="FechaIngreso" type="date" class="form-control" />
+                        <span asp-validation-for="FechaIngreso" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="FechaSalida" class="form-label fw-semibold"></label>
+                        <input asp-for="FechaSalida" type="date" class="form-control" />
+                        <span asp-validation-for="FechaSalida" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="CantidadPersonas" class="form-label fw-semibold"></label>
+                        <input asp-for="CantidadPersonas" class="form-control" placeholder="Opcional" />
+                        <span asp-validation-for="CantidadPersonas" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="CantidadHabitaciones" class="form-label fw-semibold"></label>
+                        <input asp-for="CantidadHabitaciones" class="form-control" placeholder="Opcional" />
+                        <span asp-validation-for="CantidadHabitaciones" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+                    <button type="submit" class="btn btn-danger px-4">Consultar Disponibilidad</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

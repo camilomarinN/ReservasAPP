@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+
+        <h1 class="fw-bold">
+            Panel Administrativo
+        </h1>
+
+        <p class="text-muted">
+            Bienvenido al sistema de reservas.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Usuarios
+                    </h5>
+                    <p class="card-text">
+                        Gestionar usuarios del sistema.
+                    </p>
+                    <a asp-controller="Usuario" asp-action="Index" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Temporadas
+                    </h5>
+                    <p class="card-text">
+                        Gestionar las temporadas disponibles del sistema.
+                    </p>
+                    <a asp-controller="Temporada" asp-action="Index" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Tarifas
+                    </h5>
+                    <p class="card-text">
+                        Gestionar las tarifas configuradas del sistema.
+                    </p>
+                    <a asp-controller="Tarifa" asp-action="Index" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Sedes
+                    </h5>
+                    <p class="card-text">
+                        Gestionar las sedes configuradas del sistema.
+                    </p>
+                    <a asp-controller="Sede" asp-action="Index" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Alojamientos
+                    </h5>
+                    <p class="card-text">
+                        Gestionar los alojamientos configurados del sistema.
+                    </p>
+                    <a asp-controller="Alojamiento" asp-action="Index" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

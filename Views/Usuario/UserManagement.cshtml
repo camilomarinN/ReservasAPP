@@ -1,0 +1,206 @@
+@model IEnumerable<ReservasApp.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Administración de Usuarios";
+}
+
+<div class="container-fluid py-4 bg-light min-vh-100">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold text-danger mb-1">
+                Administración de Usuarios
+            </h1>
+
+            <p class="text-muted mb-0">
+                Gestiona los usuarios registrados en el sistema.
+            </p>
+        </div>
+        <a asp-action="Crear"
+        class="btn btn-danger rounded-3 shadow-sm">
+            + Nuevo Usuario
+        </a>
+    </div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+    <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-body p-4">
+            <div class="row mb-4">
+                <form method="get" asp-action="Index">
+                    <div class="input-group">
+                        <input type="text" name="busqueda" value="@ViewBag.Busqueda" class="form-control rounded-start-3" placeholder="Buscar por ID, nombre o documento..." />
+                        <button type="submit" class="btn btn-danger">
+                            Buscar
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+                    <thead class="table-danger">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Documento</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var usuario in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @usuario.Id
+                                    </td>
+                                    <td>
+                                        @usuario.Nombres
+                                    </td>
+                                    <td>
+                                        @usuario.Apellidos
+                                    </td>
+                                    <td>
+                                        @usuario.Documento
+                                    </td>
+                                    <td>
+                                        @usuario.Correo
+                                    </td>
+                                    <td>
+                                        @usuario.Telefono
+                                    </td>
+                                    <td>
+                                        @if (usuario.Activo)
+                                        {
+                                            <span class="badge bg-success">Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactivo</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a asp-action="Editar" asp-route-id="@usuario.Id" class="btn btn-sm btn-outline-primary rounded-3">
+                                                Editar
+                                            </a>
+                                            @if (usuario.Activo)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-danger rounded-3" data-bs-toggle="modal" data-bs-target="#statusModal" data-action="desactivar" data-usuario-id="@usuario.Id" data-usuario-nombre="@usuario.Nombres @usuario.Apellidos">
+                                                    Desactivar
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-success rounded-3" data-bs-toggle="modal" data-bs-target="#statusModal" data-action="activar" data-usuario-id="@usuario.Id" data-usuario-nombre="@usuario.Nombres @usuario.Apellidos">
+                                                    Activar
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">No hay usuarios registrados.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="statusModalLabel">
+                        Confirmar acción
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="statusModalText">
+                        ¿Deseas continuar?
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <form id="statusForm"
+                        method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" id="statusButton" class="btn rounded-3">
+                            Confirmar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    @section Scripts {
+        <script>
+            const statusModal = document.getElementById('statusModal');
+            statusModal.addEventListener(
+                'show.bs.modal',
+                function (event)
+                {
+                    const button = event.relatedTarget;
+                    const action = button.getAttribute('data-action');
+                    const usuarioId = button.getAttribute('data-usuario-id');
+                    const usuarioNombre = button.getAttribute('data-usuario-nombre');
+                    const modalTitle = document.getElementById('statusModalLabel');
+                    const modalText = document.getElementById('statusModalText');
+                    const statusButton = document.getElementById('statusButton');
+                    const statusForm = document.getElementById('statusForm');
+
+                    if (action === 'desactivar')
+                    {
+                        modalTitle.textContent = 'Confirmar desactivación';
+                        modalTitle.className = 'modal-title fw-bold text-danger';
+                        modalText.innerHTML = `¿Deseas desactivar al usuario <strong>${usuarioNombre}</strong>?`;
+                        statusButton.textContent = 'Desactivar';
+                        statusButton.className = 'btn btn-danger rounded-3';
+                        statusForm.action = '/Usuario/Eliminar/' + usuarioId;
+                    }
+                    else
+                    {
+                        modalTitle.textContent = 'Confirmar activación';
+                        modalTitle.className = 'modal-title fw-bold text-success';
+                        modalText.innerHTML = `¿Deseas activar al usuario <strong>${usuarioNombre}</strong>?`;
+                        statusButton.textContent = 'Activar';
+                        statusButton.className = 'btn btn-success rounded-3';
+                        statusForm.action = '/Usuario/Activar/' + usuarioId;
+                    }
+                });
+        </script>
+    }
+</div>
